@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F7F4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="그린로그" />
+  <meta name="description" content="날짜, 골프장, 총타수, 퍼트수, 페어웨이 안착률, 메모를 기록하고 평균 타수와 최근 5라운드 추이를 한눈에 보는 모바일 골프 라운드 기록 앱" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23163A2B'/%3E%3Cpath d='M9 26V6l13 5-13 5' fill='none' stroke='%23EAF5EE' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='23' r='2.5' fill='%23E7CF9D'/%3E%3C/svg%3E" />
+  <title>그린로그 — 골프 라운드 기록</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-header" role="banner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M6 21V4.5L16.5 8.5L6 12.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" fill-opacity="0.18"/>
+            <path d="M12.5 21H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="15.5" cy="18" r="2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>그린로그</h1>
+          <span class="brand-sub">나의 골프 라운드 기록</span>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="total-rounds-badge" class="rounds-badge" aria-live="polite">5 라운드</span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content" id="main-content">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view active" aria-label="요약 및 추이">
+        <!-- Hero Average Score Card -->
+        <article class="hero-card" aria-label="평균 타수 요약">
+          <div class="hero-top-row">
+            <div>
+              <p class="hero-label">평균 타수</p>
+              <div class="hero-score-row">
+                <strong id="kpi-avg-score" class="hero-score">86.4</strong>
+                <span class="hero-unit">타</span>
+                <span id="kpi-score-par" class="hero-par">+14.4</span>
+              </div>
+            </div>
+            <div class="hero-trend-pill" id="kpi-trend-pill">
+              <span id="kpi-trend-text">▼ 11타 개선</span>
+            </div>
+          </div>
+
+          <div class="hero-divider"></div>
+
+          <div class="hero-substats">
+            <div class="substat">
+              <span class="substat-label">최고 스코어</span>
+              <span class="substat-val" id="kpi-best-score">81<small>타</small></span>
+            </div>
+            <div class="substat-sep" aria-hidden="true"></div>
+            <div class="substat">
+              <span class="substat-label">평균 퍼트</span>
+              <span class="substat-val" id="kpi-avg-putts">31.4<small>개</small></span>
+            </div>
+            <div class="substat-sep" aria-hidden="true"></div>
+            <div class="substat">
+              <span class="substat-label">페어웨이 안착</span>
+              <span class="substat-val" id="kpi-avg-fir">57<small>%</small></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Recent 5 Rounds Trend Chart Card -->
+        <article class="card chart-card" aria-label="최근 5라운드 추이 그래프">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">최근 5라운드 추이</h2>
+              <p class="card-subtitle" id="chart-subtitle">점선: 최근 5경기 평균</p>
+            </div>
+            <div class="segmented-control" role="tablist" aria-label="그래프 지표 선택">
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-metric="score" id="tab-metric-score">타수</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-metric="putts" id="tab-metric-putts">퍼트</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-metric="fir" id="tab-metric-fir">안착률</button>
+            </div>
+          </div>
+
+          <!-- Selected Round Readout Strip -->
+          <div class="chart-tooltip-bar" id="chart-tooltip-bar" aria-live="polite">
+            <div class="tooltip-left">
+              <span class="tooltip-dot" aria-hidden="true"></span>
+              <strong id="tooltip-course">남서울 CC</strong>
+              <span id="tooltip-date" class="tooltip-date">12.19</span>
+            </div>
+            <div class="tooltip-right">
+              <span id="tooltip-value" class="tooltip-val">81타</span>
+              <span id="tooltip-extra" class="tooltip-extra">퍼트 29 · FIR 71%</span>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Chart Container -->
+          <div class="chart-wrap" id="chart-wrap">
+            <svg id="trend-chart" class="trend-chart" viewBox="0 0 340 192" preserveAspectRatio="xMidYMid meet" role="img" aria-label="최근 5라운드 추이 선 그래프"></svg>
+          </div>
+        </article>
+
+        <!-- Recent Rounds List Preview on Home -->
+        <section class="home-list-section" aria-label="최근 라운드 목록">
+          <div class="section-header-row">
+            <h2 class="section-title">최근 라운드</h2>
+            <button type="button" class="text-link-btn" id="btn-see-all">
+              전체 보기
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div id="home-rounds-list" class="rounds-list"></div>
+        </section>
+      </section>
+
+      <!-- RECORDS VIEW -->
+      <section id="view-records" class="view" aria-label="전체 라운드 기록">
+        <div class="records-toolbar">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+              <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="search-input" placeholder="골프장 또는 메모 검색" aria-label="골프장 또는 메모 검색" />
+            <button type="button" id="btn-clear-search" class="clear-search-btn hidden" aria-label="검색어 지우기">✕</button>
+          </div>
+
+          <div class="sort-row" role="group" aria-label="정렬 기준">
+            <button type="button" class="sort-chip active" data-sort="date-desc" id="sort-date-desc">최신순</button>
+            <button type="button" class="sort-chip" data-sort="score-asc" id="sort-score-asc">낮은 타수순</button>
+            <button type="button" class="sort-chip" data-sort="fir-desc" id="sort-fir-desc">안착률순</button>
+            <span class="records-count-label" id="records-filtered-count">총 5건</span>
+          </div>
+        </div>
+
+        <div id="all-rounds-list" class="rounds-list"></div>
+
+        <div class="records-footer-actions">
+          <button type="button" class="subtle-action-btn" id="btn-restore-samples">샘플 기록 5건 다시 불러오기</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar (iPhone safe-area friendly) -->
+    <nav class="bottom-nav" aria-label="하단 내비게이션">
+      <button type="button" class="nav-btn active" data-view="home" id="nav-home" aria-current="page">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 18V12M9.5 18V8M15 18V10.5M20.5 18V5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+        <span>홈·추이</span>
+      </button>
+
+      <button type="button" class="nav-add-btn" id="btn-open-add" aria-label="새 라운드 기록하기">
+        <span class="nav-add-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="nav-add-label">기록하기</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-view="records" id="nav-records">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 6H20M8 12H20M8 18H20M4 6H4.01M4 12H4.01M4 18H4.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+        <span>기록 목록</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Round Bottom Sheet -->
+  <div class="sheet-overlay hidden" id="form-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="form-sheet-title">
+    <div class="sheet-backdrop" data-close="form"></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="form-sheet-title">새 라운드 기록</h2>
+        <button type="button" class="sheet-close-btn" id="btn-close-form" aria-label="닫기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="round-form" class="sheet-form" novalidate>
+        <input type="hidden" id="input-id" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-date">날짜</label>
+            <input type="date" id="input-date" required />
+          </div>
+          <div class="form-group">
+            <label for="input-course">골프장</label>
+            <input type="text" id="input-course" placeholder="예: 남서울 CC" maxlength="32" required />
+          </div>
+        </div>
+
+        <div class="quick-chips" id="course-quick-chips" aria-label="최근 방문 골프장 빠른 선택"></div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-score">총타수 <span class="label-hint">(파 72 기준)</span></label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-target="input-score" data-step="-1" aria-label="총타수 1 감소">−</button>
+              <input type="number" id="input-score" inputmode="numeric" min="50" max="180" value="84" required />
+              <button type="button" class="stepper-btn" data-target="input-score" data-step="1" aria-label="총타수 1 증가">+</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-putts">퍼트수</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-target="input-putts" data-step="-1" aria-label="퍼트수 1 감소">−</button>
+              <input type="number" id="input-putts" inputmode="numeric" min="10" max="70" value="30" required />
+              <button type="button" class="stepper-btn" data-target="input-putts" data-step="1" aria-label="퍼트수 1 증가">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="fir-label-row">
+            <label for="input-fir-range">페어웨이 안착률</label>
+            <div class="fir-readout-wrap">
+              <input type="number" id="input-fir" class="fir-number-input" inputmode="numeric" min="0" max="100" value="64" required aria-label="페어웨이 안착률 퍼센트" />
+              <span class="fir-unit">%</span>
+              <span id="fir-hole-hint" class="fir-hole-hint">(약 9/14홀)</span>
+            </div>
+          </div>
+          <input type="range" id="input-fir-range" class="range-slider" min="0" max="100" step="1" value="64" aria-label="페어웨이 안착률 슬라이더" />
+          <div class="fir-presets">
+            <button type="button" class="preset-chip" data-fir="36">36%</button>
+            <button type="button" class="preset-chip" data-fir="50">50%</button>
+            <button type="button" class="preset-chip" data-fir="64">64%</button>
+            <button type="button" class="preset-chip" data-fir="71">71%</button>
+            <button type="button" class="preset-chip" data-fir="86">86%</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-memo">메모</label>
+          <textarea id="input-memo" rows="3" maxlength="200" placeholder="날씨, 샷 컨디션, 잘된 점과 보완할 점을 기록하세요"></textarea>
+        </div>
+
+        <p id="form-error" class="form-error hidden" role="alert"></p>
+
+        <div class="sheet-actions">
+          <button type="submit" class="btn-primary" id="btn-submit-round">라운드 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Round Detail Bottom Sheet -->
+  <div class="sheet-overlay hidden" id="detail-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-course-title">
+    <div class="sheet-backdrop" data-close="detail"></div>
+    <div class="sheet-panel detail-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="detail-date-label" id="detail-date">2026년 12월 19일 (토)</p>
+          <h2 id="detail-course-title">남서울 CC</h2>
+        </div>
+        <button type="button" class="sheet-close-btn" id="btn-close-detail" aria-label="닫기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="detail-metrics-grid">
+        <div class="detail-metric-box highlight">
+          <span class="dm-label">총타수</span>
+          <strong class="dm-value" id="detail-score">81</strong>
+          <span class="dm-sub" id="detail-par">+9 vs 파72</span>
+        </div>
+        <div class="detail-metric-box">
+          <span class="dm-label">퍼트수</span>
+          <strong class="dm-value" id="detail-putts">29</strong>
+          <span class="dm-sub" id="detail-putts-hint">홀당 1.6개</span>
+        </div>
+        <div class="detail-metric-box">
+          <span class="dm-label">페어웨이</span>
+          <strong class="dm-value" id="detail-fir">71%</strong>
+          <span class="dm-sub" id="detail-fir-hint">약 10/14홀</span>
+        </div>
+      </div>
+
+      <div class="detail-memo-box">
+        <span class="dm-label">라운드 메모</span>
+        <p id="detail-memo"></p>
+      </div>
+
+      <div class="detail-actions">
+        <button type="button" class="btn-danger-outline" id="btn-delete-round">삭제</button>
+        <button type="button" class="btn-primary" id="btn-edit-round">기록 수정</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

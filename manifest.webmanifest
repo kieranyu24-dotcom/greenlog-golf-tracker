@@ -1,0 +1,23 @@
+{
+  "name": "그린로그 — 골프 라운드 기록",
+  "short_name": "그린로그",
+  "description": "날짜, 골프장, 총타수, 퍼트수, 페어웨이 안착률, 메모를 기록하고 평균 타수와 최근 5라운드 추이를 확인하는 모바일 골프 기록 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F7F4",
+  "theme_color": "#163A2B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
